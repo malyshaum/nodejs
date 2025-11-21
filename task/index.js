@@ -1,12 +1,12 @@
+const path = require("path");
 const Student = require("./models/Student");
 const StudentService = require("./services/StudentService");
 const FileService = require("./services/FileService");
+const BackupService = require("./services/BackupService");
+const BackupReporter = require("./services/BackupReporter");
 const Logger = require("./services/Logger");
 
-const args = process.argv;
-const verbose = args.includes("--verbose");
-const quiet = args.includes("--quiet");
-const logger = new Logger(verbose, quiet);
+const logger = new Logger(true, false); 
 
 const initialStudents = [
   new Student("1", "John Doe", 20, 2),
@@ -17,15 +17,26 @@ const initialStudents = [
 const studentService = new StudentService(initialStudents);
 const fileService = new FileService();
 
-logger.log("All students:", studentService.getAllStudents());
+studentService.on("student:add", (s) => logger.log("Added:", s));
+studentService.on("student:remove", (s) => logger.log("Removed:", s));
+studentService.on("student:list", (list) => logger.log("List:", list));
+studentService.on("student:avgAge", (age) => logger.log("Avg Age:", age));
+
+const backupDir = path.join(__dirname, "backup");
+const backupService = new BackupService(() => studentService.getAllStudents(), backupDir, 3000);
+
+backupService.on("backup:done", (name) => logger.log("Backup saved:", name));
+backupService.on("backup:error", (err) => logger.log("Backup ERROR:", err));
+
+backupService.startBackup();
 
 studentService.addStudent("Mikita Malyshey", 21, 1);
-logger.log("After adding Mikita:", studentService.getAllStudents());
+studentService.calculateAverageAge();
 
-fileService.saveToJSON(studentService.getAllStudents(), "./students.json");
-logger.log("Students saved to students.json");
+setTimeout(async () => {
+  const reporter = new BackupReporter(backupDir);
+  const report = await reporter.generateReport();
+  logger.log("REPORT:", report);
 
-const loaded = fileService.loadJSON("./students.json");
-logger.log("Loaded from file:", loaded);
-
-logger.log("Average age:", studentService.calculateAverageAge());
+  backupService.stopBackup();
+}, 12000);
