@@ -1,0 +1,13 @@
+# Node modules
+node_modules/
+
+# Backup files
+api/backup/*.backup.json
+backup/*.backup.json
+
+# Build files (if appear)
+dist/
+build/
+
+# JSON saved data (optional)
+students.json
