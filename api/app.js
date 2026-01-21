@@ -4,20 +4,31 @@ const path = require("path");
 const fs = require("fs");
 const swaggerUi = require("swagger-ui-express");
 const statusMonitor = require("express-status-monitor");
+const compression = require("compression");
+const cors = require("cors");
 
 const studentsRoutes = require("./routes/students");
 const backupRoutes = require("./routes/backup");
 const authRoutes = require("./routes/auth");
 const { logger, requestLogger } = require("./src/logger");
 const swaggerSpec = require("./src/docs/swagger");
+const { authenticate } = require("./src/middleware/auth");
+const { requireRole } = require("./src/middleware/requireRole");
 
 const app = express();
+app.use(
+  cors({
+    origin: ["http://localhost:5173"],
+    credentials: true,
+  })
+);
 app.use(express.json());
+app.use(compression());
 app.use(requestLogger);
 
 const monitor = statusMonitor();
 app.use(monitor);
-app.get("/status", monitor.pageRoute);
+app.get("/status", authenticate, requireRole(["admin", "teacher"]), monitor.pageRoute);
 
 const staticDir = path.join(__dirname, "../public");
 if (process.env.NODE_ENV !== "test") {

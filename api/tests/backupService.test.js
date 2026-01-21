@@ -27,4 +27,22 @@ describe("BackupService", () => {
 
     await expect(service.writeBackup()).rejects.toThrow("Backup blocked for too long.");
   });
+
+  test("startBackup and stopBackup toggle interval", () => {
+    jest.useFakeTimers();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "backup-test-"));
+    const service = new BackupService(() => [], dir, 1000);
+
+    service.startBackup();
+    const firstId = service.intervalId;
+    expect(firstId).not.toBeNull();
+
+    service.startBackup();
+    expect(service.intervalId).toBe(firstId);
+
+    service.stopBackup();
+    expect(service.intervalId).toBeNull();
+
+    jest.useRealTimers();
+  });
 });
