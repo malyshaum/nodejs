@@ -1,0 +1,56 @@
+{
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "compression": "^1.8.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "express-status-monitor": "^1.3.4",
+    "joi": "^18.0.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3",
+    "swagger-ui-express": "^5.0.0",
+    "winston": "^3.17.0"
+  },
+  "devDependencies": {
+    "jest": "^30.0.0",
+    "supertest": "^7.1.3"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "node scripts/migrate.js",
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": ["**/tests/**/*.test.js"],
+    "collectCoverageFrom": [
+      "<rootDir>/services/**/*.js",
+      "<rootDir>/src/middleware/**/*.js",
+      "<rootDir>/src/validation/**/*.js"
+    ],
+    "coveragePathIgnorePatterns": [
+      "<rootDir>/node_modules/",
+      "<rootDir>/routes/",
+      "<rootDir>/controllers/",
+      "<rootDir>/src/db/",
+      "<rootDir>/src/repositories/",
+      "<rootDir>/src/docs/",
+      "<rootDir>/src/logger.js",
+      "<rootDir>/app.js",
+      "<rootDir>/server.js",
+      "<rootDir>/migrations/",
+      "<rootDir>/scripts/"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 80,
+        "lines": 80,
+        "statements": 80
+      }
+    },
+    "clearMocks": true
+  }
+}
